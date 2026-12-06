@@ -1,0 +1,37 @@
+[package]
+name = "truelossless"
+# date version 26.12.03.u01 - cargo wont take leading zeros, display string lives in src/lib.rs
+version = "26.12.3+u01"
+edition = "2024"
+description = "Offline detector for lossy or upscaled audio hiding in WAV / FLAC / AIFF / ALAC files"
+license = "MIT"
+publish = false
+
+[dependencies]
+# GUI. "links" feature left off on purpose = app can't open URLs
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "system_fonts", "wgpu"] }
+egui_extras = { version = "0.38.0", default-features = false }
+rfd = { version = "0.18.0", default-features = false }
+# decoding, lossless formats only
+symphonia = { version = "0.6.1", default-features = false, features = ["flac", "wav", "aiff", "caf", "isomp4", "pcm", "alac", "adpcm", "id3v2", "opt-simd"] }
+realfft = "3.5.1"
+rustfft = "6.4.1"
+rayon = "1.12.0"
+
+[profile.release]
+opt-level = 3
+# "fat" LTO + 1 unit can freeze a PC at the link step, thin is nearly as good and far kinder
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# keeps debug builds usable, otherwise FFTs crawl
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[[bin]]
+name = "TrueLossless"
+path = "src/main.rs"
